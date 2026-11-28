@@ -275,7 +275,7 @@ export default function CustomersPage() {
                 <p className="text-[11px] text-slate-400">Balance</p>
                 <Link
                   href={`/accounts/${c.id}`}
-                  className="font-mono font-semibold text-brand-600"
+                  className="font-mono font-semibold text-brand-600 whitespace-nowrap"
                 >
                   {inr(balanceData[c.id] ?? 0)}
                 </Link>

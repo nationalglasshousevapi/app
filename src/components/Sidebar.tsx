@@ -16,21 +16,8 @@ import {
   BookIcon,
 } from "./icons";
 import { publicWebsiteUrl } from "@/lib/website";
+import { NAV } from "@/lib/nav";
 import Image from "next/image";
-
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-  { href: "/cash-sale", label: "Quick cash sale", icon: "cash" },
-  { href: "/documents", label: "All documents", icon: "document" },
-  { href: "/purchases", label: "Purchases", icon: "cart" },
-  { href: "/accounts", label: "Accounts", icon: "account" },
-  { href: "/expenses", label: "Expenses", icon: "cash" },
-  { href: "/labour", label: "Labour", icon: "person" },
-  { href: "/workers", label: "Workers", icon: "person" },
-  { href: "/daybook", label: "Day book", icon: "book" },
-  { href: "/customers", label: "Customers", icon: "person" },
-  { href: "/tools/cutting-optimizer", label: "Cut Optimizer", icon: "tool" },
-];
 
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
@@ -72,7 +59,7 @@ export default function Sidebar() {
             alt="National Glass House Logo"
             width={100}
             height={30}
-            className="object-contain brightness-0 invert shrink-0"
+            className="object-contain shrink-0 bg-white rounded-lg p-1.5"
           />
         )}
         <button

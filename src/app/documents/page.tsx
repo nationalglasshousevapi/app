@@ -208,7 +208,9 @@ export default async function DocumentsPage({
                 </p>
               </div>
               <div className="text-right space-y-2">
-                <p className="font-semibold">{inr(Number(doc.total_amount))}</p>
+                <p className="font-semibold whitespace-nowrap">
+                  {inr(Number(doc.total_amount))}
+                </p>
                 <StatusBadge
                   documentId={doc.id}
                   currentStatus={doc.status}
@@ -263,7 +265,7 @@ export default async function DocumentsPage({
       </div>
 
       <div className="card overflow-x-auto hidden xl:block">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-slate-50/80">
             <tr className="text-left text-xs font-semibold text-slate-500 border-b border-slate-100">
               <th scope="col" className="p-4">
@@ -328,7 +330,7 @@ export default async function DocumentsPage({
                     docType={doc.doc_type}
                   />
                 </td>
-                <td className="p-4 text-right font-semibold">
+                <td className="p-4 text-right font-semibold whitespace-nowrap">
                   {inr(Number(doc.total_amount))}
                 </td>
                 <td className="p-4 text-right">

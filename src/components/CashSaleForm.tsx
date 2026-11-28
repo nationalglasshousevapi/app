@@ -678,7 +678,7 @@ export default function CashSaleForm() {
         </p>
       )}
 
-      <div className="sticky bottom-20 md:bottom-4 z-10">
+      <div className="sticky bottom-20 md:static z-10">
         <button
           onClick={save}
           disabled={saving || isOverPaid}

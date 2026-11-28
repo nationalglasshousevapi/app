@@ -191,28 +191,24 @@ export default async function DashboardPage() {
           label="Collected today"
           value={inr(d.todayCollections)}
           sub="Payments received"
-          accent="teal"
           href="/daybook"
         />
         <StatCard
           label="Expenses (month)"
           value={inr(d.thisMonthExpenses)}
           sub="This month"
-          accent="blue"
           href="/expenses"
         />
         <StatCard
           label="Purchases (month)"
           value={inr(d.thisMonthPurchases)}
           sub="This month"
-          accent="brass"
           href="/purchases"
         />
         <StatCard
           label="Day book"
           value={formatDateShort(new Date())}
           sub="Everything today"
-          accent="pane"
           href="/daybook"
         />
       </div>
@@ -222,35 +218,30 @@ export default async function DashboardPage() {
           label="Revenue"
           value={inr(d.totalRevenue)}
           sub="All time"
-          accent="teal"
           href="/documents?type=invoice"
         />
         <StatCard
           label="This month"
           value={inr(d.thisMonthRevenue)}
           sub="Invoice total"
-          accent="brass"
           href="/documents?type=invoice"
         />
         <StatCard
           label="Invoices"
           value={String(d.invoiceCount)}
           sub="Created"
-          accent="pane"
           href="/documents?type=invoice"
         />
         <StatCard
           label="Customers"
           value={String(d.customerCount)}
           sub="Saved"
-          accent="blue"
           href="/customers"
         />
         <StatCard
           label="Receivable"
           value={inr(d.totalReceivable)}
           sub="Outstanding"
-          accent="brass"
           href="/accounts"
         />
       </div>

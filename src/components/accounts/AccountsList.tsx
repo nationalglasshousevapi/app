@@ -14,6 +14,8 @@ type CustomerAccount = {
   total_paid: number;
   balance_due: number;
   invoice_count: number;
+  overdue?: boolean;
+  days_overdue?: number | null;
 };
 
 type SortField =
@@ -59,11 +61,7 @@ export default function AccountsList({ customers }: Props) {
     } else if (filterPreset === "paid") {
       list = list.filter((c) => c.balance_due <= 0);
     } else if (filterPreset === "overdue") {
-      list = list.filter(
-        (c) =>
-          Number(c.total_invoiced) > 0 &&
-          c.balance_due > Number(c.total_invoiced) * 0.5
-      );
+      list = list.filter((c) => c.overdue);
     }
 
     // Sort
@@ -92,6 +90,11 @@ export default function AccountsList({ customers }: Props) {
     () => customers.reduce((s, c) => s + Number(c.total_paid), 0),
     [customers]
   );
+
+  function balanceColor(c: CustomerAccount) {
+    if (Number(c.balance_due) <= 0) return "text-green-600";
+    return c.overdue ? "text-red-600" : "text-amber-600";
+  }
 
   function SortIcon({ field }: { field: SortField }) {
     if (sortField !== field)
@@ -157,6 +160,9 @@ export default function AccountsList({ customers }: Props) {
               key={p.key}
               type="button"
               onClick={() => setFilterPreset(p.key)}
+              title={
+                p.key === "overdue" ? "Unpaid past 30-day terms" : undefined
+              }
               className={`text-sm px-3 py-2 rounded-full border min-h-[44px] inline-flex items-center ${
                 filterPreset === p.key
                   ? "bg-brass-500 text-white border-brass-500 shadow-sm"
@@ -176,12 +182,7 @@ export default function AccountsList({ customers }: Props) {
       <div className="mt-4 space-y-3 xl:hidden">
         {filtered.map((c) => {
           const bd = Number(c.balance_due);
-          const statusColor =
-            bd <= 0
-              ? "text-green-600"
-              : bd > Number(c.total_invoiced) * 0.5
-                ? "text-red-600"
-                : "text-amber-600";
+          const statusColor = balanceColor(c);
           return (
             <Link
               key={c.customer_id}
@@ -198,9 +199,20 @@ export default function AccountsList({ customers }: Props) {
                     / order{c.invoice_count !== 1 ? "s" : ""}
                   </p>
                 </div>
-                <p className={`font-semibold font-mono ${statusColor}`}>
-                  {inr(bd)}
-                </p>
+                <div className="text-right">
+                  <p
+                    className={`font-semibold font-mono whitespace-nowrap ${statusColor}`}
+                  >
+                    {inr(bd)}
+                  </p>
+                  {c.overdue ? (
+                    <p className="text-[11px] text-red-600 mt-0.5">
+                      {c.days_overdue
+                        ? `${c.days_overdue}d overdue`
+                        : "Overdue"}
+                    </p>
+                  ) : null}
+                </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-slate-100">
                 <div>
@@ -287,12 +299,7 @@ export default function AccountsList({ customers }: Props) {
             ) : (
               filtered.map((c) => {
                 const bd = Number(c.balance_due);
-                const statusColor =
-                  bd <= 0
-                    ? "text-green-600"
-                    : bd > Number(c.total_invoiced) * 0.5
-                      ? "text-red-600"
-                      : "text-amber-600";
+                const statusColor = balanceColor(c);
                 return (
                   <motion.tr
                     key={c.customer_id}
@@ -320,7 +327,14 @@ export default function AccountsList({ customers }: Props) {
                       {inr(Number(c.total_paid))}
                     </td>
                     <td
-                      className={`p-4 text-right font-mono font-semibold ${statusColor}`}
+                      className={`p-4 text-right font-mono font-semibold whitespace-nowrap ${statusColor}`}
+                      title={
+                        c.overdue
+                          ? c.days_overdue
+                            ? `${c.days_overdue} days past 30-day terms`
+                            : "Unpaid opening balance"
+                          : undefined
+                      }
                     >
                       {inr(bd)}
                     </td>

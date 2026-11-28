@@ -125,6 +125,8 @@ export default function DocumentForm({
   const [showManageDescriptions, setShowManageDescriptions] = useState(false);
   const [customizingBilling, setCustomizingBilling] = useState(false);
   const [nextNumberLoading, setNextNumberLoading] = useState(false);
+  const [nextNumberError, setNextNumberError] = useState("");
+  const [nextNumberAttempt, setNextNumberAttempt] = useState(0);
   const docNumberEditedRef = useRef(false);
   const isNewInvoice = !initial.id && !value.customer_id;
   const router = useRouter();
@@ -164,22 +166,36 @@ export default function DocumentForm({
   // Fetch next document number for new documents
   useEffect(() => {
     if (value.id || docNumberEditedRef.current) return;
+    let cancelled = false;
     setNextNumberLoading(true);
+    setNextNumberError("");
     fetch(
       `/api/documents/next-number?doc_type=${value.doc_type}&doc_date=${value.doc_date}`
     )
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) throw new Error(data.error || "Number unavailable");
         if (data.next_number) {
           patch({ doc_number: data.next_number });
         }
       })
-      .catch(() => {
-        // network error — user can still save, number will be generated server-side
+      .catch((err) => {
+        if (cancelled) return;
+        // Saving still works — the server assigns the number then — but tell
+        // the user why the field is empty instead of showing nothing.
+        setNextNumberError(
+          err instanceof Error ? err.message : "Number unavailable"
+        );
       })
-      .finally(() => setNextNumberLoading(false));
+      .finally(() => {
+        if (!cancelled) setNextNumberLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value.doc_type, value.doc_date, value.id]);
+  }, [value.doc_type, value.doc_date, value.id, nextNumberAttempt]);
 
   const isDirty = useMemo(() => {
     const keys: (keyof DocumentFormValue)[] = [
@@ -583,13 +599,34 @@ export default function DocumentForm({
                       className="input text-xs font-mono font-semibold min-w-[180px]"
                       value={value.doc_number || ""}
                       placeholder={
-                        nextNumberLoading ? "Loading…" : "Auto-generated"
+                        nextNumberLoading
+                          ? "Loading…"
+                          : nextNumberError
+                            ? "Enter manually"
+                            : "Auto-generated"
                       }
                       onChange={(e) => {
                         docNumberEditedRef.current = true;
                         patch({ doc_number: e.target.value });
                       }}
                     />
+                    {nextNumberError ? (
+                      <div className="flex items-center justify-end gap-2 mt-1">
+                        <span
+                          className="text-[11px] text-red-600"
+                          title={nextNumberError}
+                        >
+                          Couldn&apos;t fetch a number
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setNextNumberAttempt((n) => n + 1)}
+                          className="text-[11px] font-semibold text-brand-600 underline"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </div>

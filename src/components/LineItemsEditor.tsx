@@ -400,11 +400,19 @@ export default function LineItemsEditor({
             <div className="col-span-2">
               Description <span className="text-red-500">*</span>
             </div>
-            <div className="col-span-1">Act. L</div>
-            <div className="col-span-1">Act. W</div>
+            <div className="col-span-1" title="Actual length in inches">
+              Actual L
+            </div>
+            <div className="col-span-1" title="Actual width in inches">
+              Actual W
+            </div>
             <div className="col-span-1">Nos</div>
-            <div className="col-span-1">Calc. L</div>
-            <div className="col-span-1">Calc. W</div>
+            <div className="col-span-1" title="Length after cutting">
+              Cut L
+            </div>
+            <div className="col-span-1" title="Width after cutting">
+              Cut W
+            </div>
             <div className="col-span-1">Qty</div>
             <div className="col-span-1">
               Rate <span className="text-red-500">*</span>

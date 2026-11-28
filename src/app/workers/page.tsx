@@ -176,7 +176,7 @@ export default function WorkersPage() {
             No workers yet. Add one, or record a labour entry with a new name.
           </p>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-slate-50/80">
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-slate-500 border-b border-slate-100">
                 <th className="p-4">Name</th>
@@ -199,14 +199,14 @@ export default function WorkersPage() {
                     </Link>
                   </td>
                   <td className="p-4 text-slate-500">{w.phone || "—"}</td>
-                  <td className="p-4 text-right font-mono">
+                  <td className="p-4 text-right font-mono whitespace-nowrap">
                     {inr(w.total_owed)}
                   </td>
-                  <td className="p-4 text-right font-mono">
+                  <td className="p-4 text-right font-mono whitespace-nowrap">
                     {inr(w.total_paid)}
                   </td>
                   <td
-                    className={`p-4 text-right font-mono font-semibold ${
+                    className={`p-4 text-right font-mono font-semibold whitespace-nowrap ${
                       w.balance_owed > 0 ? "text-red-600" : "text-green-600"
                     }`}
                   >

@@ -3,7 +3,7 @@
 import { toast } from "@/lib/toast";
 import { useEffect, useMemo, useState } from "react";
 import { PAYMENT_MODES } from "@/lib/paymentModes";
-import { inr, formatDateShort } from "@/lib/format";
+import { inr, formatDateShort, formatMonthKey, monthEnd } from "@/lib/format";
 
 export const EXPENSE_CATEGORIES = [
   { value: "material", label: "Material Purchase" },
@@ -56,18 +56,24 @@ export default function ExpenseManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   async function load(targetMonth: string) {
     setLoading(true);
+    setLoadError("");
     try {
       // Only fetch the selected month's rows from the server
       const res = await fetch(
-        `/api/expenses?from_date=${targetMonth}-01&to_date=${targetMonth}-31`
+        `/api/expenses?from_date=${targetMonth}-01&to_date=${monthEnd(targetMonth)}`
       );
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Could not load expenses.");
       setExpenses(json.expenses ?? []);
-    } catch {
-      setError("Could not load expenses.");
+    } catch (err) {
+      setExpenses([]);
+      setLoadError(
+        err instanceof Error ? err.message : "Could not load expenses."
+      );
     } finally {
       setLoading(false);
     }
@@ -333,10 +339,24 @@ export default function ExpenseManager() {
           <p className="text-sm text-slate-400 p-6 text-center font-body">
             Loading…
           </p>
+        ) : loadError ? (
+          <div className="p-6 text-center space-y-3">
+            <p className="text-sm text-red-600 font-semibold">
+              Couldn&apos;t load expenses.
+            </p>
+            <p className="text-xs text-slate-500">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => load(month)}
+              className="btn-secondary"
+            >
+              Retry
+            </button>
+          </div>
         ) : monthExpenses.length === 0 ? (
           <p className="text-sm text-slate-400 p-10 text-center font-body">
-            No expenses recorded for {month}. Track shop purchases, labour and
-            bills here.
+            No expenses recorded for {formatMonthKey(month)}. Track shop
+            purchases, labour and bills here.
           </p>
         ) : (
           <>

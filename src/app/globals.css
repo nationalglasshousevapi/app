@@ -110,6 +110,12 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Visible keyboard focus for every interactive element, not just .input/.btn */
+:where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+  outline: 2px solid #5b93a3;
+  outline-offset: 2px;
+}
+
 /* ── Lightweight drop-in animation (toasts, dropdowns) ── */
 @keyframes toast-enter {
   from {
