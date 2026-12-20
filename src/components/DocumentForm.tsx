@@ -422,6 +422,14 @@ export default function DocumentForm({
     setSaving(true);
     const payload = {
       ...value,
+      // For a new document the number in the field is only a preview. Send it to
+      // the server only when the user actually typed one; otherwise let the
+      // server assign the next number atomically. Reusing the previewed number
+      // was causing every new document to get the same number and never advance
+      // the counter.
+      ...(!value.id && !docNumberEditedRef.current
+        ? { doc_number: undefined }
+        : {}),
       ship_to_name: sameAsBilling ? value.bill_to_name : value.ship_to_name,
       ship_to_address: sameAsBilling
         ? value.bill_to_address
