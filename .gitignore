@@ -42,6 +42,12 @@ AGENTS.md
 .agents/
 supabase/.temp/
 
+# agent / AI tooling artifacts
+.claude/
+.impeccable/
+agent/
+data/skills/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
