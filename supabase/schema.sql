@@ -31,7 +31,7 @@ create table if not exists counters (
 create table if not exists documents (
   id uuid primary key default gen_random_uuid(),
   doc_type text not null check (doc_type in (
-    'invoice', 'order', 'quotation', 'performa_invoice', 'estimate', 'receipt', 'purchase'
+    'invoice', 'order', 'quotation', 'performa_invoice', 'estimate', 'receipt', 'purchase', 'cash_sale'
   )),
   doc_number text not null,          -- human-readable number, e.g. "24-25-071"
   financial_year text not null,      -- e.g. "24-25"
@@ -244,7 +244,7 @@ from customers c
 left join (
   select customer_id, sum(total_amount) as total_invoiced
   from documents
-  where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')
+  where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')
   group by customer_id
 ) inv on inv.customer_id = c.id
 left join (
@@ -255,7 +255,7 @@ left join (
 left join (
   select customer_id, count(*) as invoice_count
   from documents
-  where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')
+  where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')
   group by customer_id
 ) cnt on cnt.customer_id = c.id;
 
@@ -267,16 +267,16 @@ declare
   this_month text := to_char(now(), 'YYYY-MM');
 begin
   return jsonb_build_object(
-    'totalRevenue', (select coalesce(sum(total_amount), 0) from documents where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')),
-    'thisMonthRevenue', (select coalesce(sum(total_amount), 0) from documents where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted') and to_char(doc_date, 'YYYY-MM') = this_month),
-    'invoiceCount', (select count(*) from documents where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')),
+    'totalRevenue', (select coalesce(sum(total_amount), 0) from documents where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')),
+    'thisMonthRevenue', (select coalesce(sum(total_amount), 0) from documents where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted') and to_char(doc_date, 'YYYY-MM') = this_month),
+    'invoiceCount', (select count(*) from documents where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')),
     'customerCount', (select count(*) from customers),
     'monthlySeries', COALESCE((
       select jsonb_agg(jsonb_build_object('month', month, 'total', total) order by month)
       from (
         select to_char(date_trunc('month', doc_date)::date, 'YYYY-MM') as month, sum(total_amount) as total
         from documents
-        where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')
+        where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')
         group by date_trunc('month', doc_date)
         order by date_trunc('month', doc_date) desc
         limit 12
@@ -292,7 +292,7 @@ begin
       from (
         select customer_id, bill_to_name, sum(total_amount) as total, count(*) as count
         from documents
-        where doc_type in ('invoice', 'order') and status not in ('cancelled', 'converted')
+        where doc_type in ('invoice', 'order', 'cash_sale') and status not in ('cancelled', 'converted')
         group by customer_id, bill_to_name
         order by total desc
         limit 8
@@ -496,6 +496,13 @@ alter table suppliers enable row level security;
 create index if not exists idx_documents_supplier_gst_doc_number
   on documents (bill_to_gst, doc_number)
   where doc_type = 'purchase';
+
+-- Sales document numbers must be unique (auto-generated per type). Purchases
+-- store the supplier's own invoice number, which is not globally unique, so
+-- they are excluded from this index. Idempotent.
+create unique index if not exists documents_sales_doc_number_unique
+  on documents (doc_number)
+  where doc_type <> 'purchase';
 
 -- ========== Orders (quick cash sale) numbering seed ==========
 -- Orders use their own counter series (ORD-YY-NN) per financial year.

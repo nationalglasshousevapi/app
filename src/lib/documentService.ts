@@ -183,9 +183,13 @@ export async function createDocumentRecord(
   const fy = financialYearFor(docDate);
 
   let docNumber: string;
-  if (input.doc_number) {
+  if (input.doc_type === "purchase" && input.doc_number) {
+    // Purchases store the supplier's own invoice number (external reference).
     docNumber = input.doc_number;
   } else {
+    // Sales documents always get an atomic auto-number. Ignore any
+    // client-supplied number — a stale bundle may send a previewed number and
+    // skip the counter, causing duplicates and drift.
     const { data: seqData, error: seqError } = await sb.rpc(
       "next_document_number",
       {

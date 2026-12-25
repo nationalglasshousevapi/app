@@ -5,7 +5,8 @@ export type DocType =
   | "performa_invoice"
   | "estimate"
   | "receipt"
-  | "purchase";
+  | "purchase"
+  | "cash_sale";
 
 export const DOC_TYPES: { value: DocType; label: string; short: string }[] = [
   { value: "invoice", label: "Invoice", short: "INV" },
@@ -14,6 +15,7 @@ export const DOC_TYPES: { value: DocType; label: string; short: string }[] = [
   { value: "performa_invoice", label: "Performa Invoice", short: "PFI" },
   { value: "estimate", label: "Estimate", short: "EST" },
   { value: "receipt", label: "Receipt", short: "RCP" },
+  { value: "cash_sale", label: "Cash Sale", short: "CSH" },
   { value: "purchase", label: "Purchase", short: "PUR" },
 ];
 

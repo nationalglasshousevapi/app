@@ -127,7 +127,6 @@ export default function DocumentForm({
   const [nextNumberLoading, setNextNumberLoading] = useState(false);
   const [nextNumberError, setNextNumberError] = useState("");
   const [nextNumberAttempt, setNextNumberAttempt] = useState(0);
-  const docNumberEditedRef = useRef(false);
   const isNewInvoice = !initial.id && !value.customer_id;
   const router = useRouter();
   const draftKey = initial.id
@@ -165,7 +164,7 @@ export default function DocumentForm({
 
   // Fetch next document number for new documents
   useEffect(() => {
-    if (value.id || docNumberEditedRef.current) return;
+    if (value.id) return;
     let cancelled = false;
     setNextNumberLoading(true);
     setNextNumberError("");
@@ -422,14 +421,6 @@ export default function DocumentForm({
     setSaving(true);
     const payload = {
       ...value,
-      // For a new document the number in the field is only a preview. Send it to
-      // the server only when the user actually typed one; otherwise let the
-      // server assign the next number atomically. Reusing the previewed number
-      // was causing every new document to get the same number and never advance
-      // the counter.
-      ...(!value.id && !docNumberEditedRef.current
-        ? { doc_number: undefined }
-        : {}),
       ship_to_name: sameAsBilling ? value.bill_to_name : value.ship_to_name,
       ship_to_address: sameAsBilling
         ? value.bill_to_address
@@ -613,10 +604,8 @@ export default function DocumentForm({
                             ? "Enter manually"
                             : "Auto-generated"
                       }
-                      onChange={(e) => {
-                        docNumberEditedRef.current = true;
-                        patch({ doc_number: e.target.value });
-                      }}
+                      readOnly
+                      title="Assigned automatically on save"
                     />
                     {nextNumberError ? (
                       <div className="flex items-center justify-end gap-2 mt-1">
@@ -655,7 +644,10 @@ export default function DocumentForm({
                   }}
                 >
                   {DOC_TYPES.filter(
-                    (t) => t.value !== "receipt" && t.value !== "purchase"
+                    (t) =>
+                      t.value !== "receipt" &&
+                      t.value !== "purchase" &&
+                      t.value !== "cash_sale"
                   ).map((t) => (
                     <option key={t.value} value={t.value}>
                       {t.label}
@@ -664,7 +656,7 @@ export default function DocumentForm({
                 </select>
                 {value.id && (
                   <p className="text-xs text-gray-400 mt-1">
-                    Type can't be changed after creation
+                    Type can&apos;t be changed after creation
                   </p>
                 )}
               </div>

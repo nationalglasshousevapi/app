@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { parseItems } from "@/lib/documents";
-import { DocumentServiceError, computeDocumentMoney, createDocumentRecord } from "@/lib/documentService";
+import {
+  DocumentServiceError,
+  computeDocumentMoney,
+  createDocumentRecord,
+} from "@/lib/documentService";
 import { createCashSaleSchema, parseError } from "@/lib/schemas";
 
 export async function POST(req: NextRequest) {
@@ -14,14 +18,17 @@ export async function POST(req: NextRequest) {
 
   const parsed = createCashSaleSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: parseError(parsed.error) }, { status: 400 });
+    return NextResponse.json(
+      { error: parseError(parsed.error) },
+      { status: 400 }
+    );
   }
   const input = parsed.data;
 
   if (input.payment_mode === "adjustment") {
     return NextResponse.json(
       { error: "Cash sales cannot use Adjustment mode." },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -57,7 +64,13 @@ export async function POST(req: NextRequest) {
 
   if (!customerId) {
     if (!trimmedName) {
-      return NextResponse.json({ error: "Customer name is required. Pick a customer or enter a new name." }, { status: 400 });
+      return NextResponse.json(
+        {
+          error:
+            "Customer name is required. Pick a customer or enter a new name.",
+        },
+        { status: 400 }
+      );
     }
     // Try to reuse existing customer with exact case-insensitive match to avoid duplicates for cash customers
     const { data: existing } = await sb
@@ -65,7 +78,9 @@ export async function POST(req: NextRequest) {
       .select("id, name, address, contact_person, contact_number, email, gst")
       .ilike("name", trimmedName)
       .limit(10);
-    const exact = existing?.find((c) => c.name.trim().toLowerCase() === trimmedName.toLowerCase());
+    const exact = existing?.find(
+      (c) => c.name.trim().toLowerCase() === trimmedName.toLowerCase()
+    );
     if (exact) {
       customerId = exact.id;
       snap = exact;
@@ -80,7 +95,10 @@ export async function POST(req: NextRequest) {
         .select("id, name, address, contact_person, contact_number, email, gst")
         .single();
       if (createErr || !newCust) {
-        return NextResponse.json({ error: createErr?.message || "Could not create customer." }, { status: 500 });
+        return NextResponse.json(
+          { error: createErr?.message || "Could not create customer." },
+          { status: 500 }
+        );
       }
       customerId = newCust.id;
       snap = newCust;
@@ -101,22 +119,32 @@ export async function POST(req: NextRequest) {
   const amountPaid = input.amount_paid ?? 0;
 
   if (amountPaid < 0) {
-    return NextResponse.json({ error: "Paid amount cannot be negative." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Paid amount cannot be negative." },
+      { status: 400 }
+    );
   }
   if (amountPaid > totalAmount) {
     return NextResponse.json(
-      { error: `Paid amount (${amountPaid}) cannot exceed total (${totalAmount}).` },
-      { status: 400 },
+      {
+        error: `Paid amount (${amountPaid}) cannot exceed total (${totalAmount}).`,
+      },
+      { status: 400 }
     );
   }
   const docDate = input.doc_date ? new Date(input.doc_date) : new Date();
   // Status: fully paid -> paid, otherwise sent (balance due). Allows 0 paid = full credit order.
-  const status = amountPaid >= totalAmount && totalAmount > 0 ? "paid" : amountPaid === 0 && totalAmount === 0 ? "draft" : "sent";
+  const status =
+    amountPaid >= totalAmount && totalAmount > 0
+      ? "paid"
+      : amountPaid === 0 && totalAmount === 0
+        ? "draft"
+        : "sent";
 
   let document: Record<string, unknown>;
   try {
     ({ document } = await createDocumentRecord(sb, {
-      doc_type: "order",
+      doc_type: "cash_sale",
       doc_date: docDate,
       order_number: input.order_number?.trim() || null,
       customer_id: customerId,
@@ -139,7 +167,10 @@ export async function POST(req: NextRequest) {
       stored_totals: money,
     }));
   } catch (err) {
-    const message = err instanceof DocumentServiceError ? err.message : "Unexpected server error.";
+    const message =
+      err instanceof DocumentServiceError
+        ? err.message
+        : "Unexpected server error.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 
@@ -165,8 +196,12 @@ export async function POST(req: NextRequest) {
 
     if (paymentError) {
       return NextResponse.json(
-        { document, warning: `Order saved but payment record failed: ${paymentError.message}`, balance_due: totalAmount - amountPaid },
-        { status: 201 },
+        {
+          document,
+          warning: `Order saved but payment record failed: ${paymentError.message}`,
+          balance_due: totalAmount - amountPaid,
+        },
+        { status: 201 }
       );
     }
     payment = payData as Record<string, unknown>;
@@ -174,5 +209,14 @@ export async function POST(req: NextRequest) {
 
   const balanceDue = totalAmount - amountPaid;
 
-  return NextResponse.json({ document, payment, total_amount: totalAmount, amount_paid: amountPaid, balance_due: balanceDue }, { status: 201 });
+  return NextResponse.json(
+    {
+      document,
+      payment,
+      total_amount: totalAmount,
+      amount_paid: amountPaid,
+      balance_due: balanceDue,
+    },
+    { status: 201 }
+  );
 }

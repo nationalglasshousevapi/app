@@ -9,6 +9,7 @@ export const docTypeSchema = z.enum([
   "estimate",
   "receipt",
   "purchase",
+  "cash_sale",
 ]);
 
 export const documentStatusSchema = z.enum([

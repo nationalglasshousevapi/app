@@ -139,6 +139,7 @@ export default async function DocumentsPage({
     "performa_invoice",
     "estimate",
     "receipt",
+    "cash_sale",
   ];
 
   return (

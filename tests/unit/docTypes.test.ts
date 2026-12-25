@@ -23,8 +23,16 @@ describe("docTypes", () => {
     expect(order?.short).toBe("ORD");
   });
 
-  it("includes all 7 document types", () => {
+  it("includes cash_sale in DOC_TYPES with CSH short code", () => {
+    const cashSale = DOC_TYPES.find((d) => d.value === "cash_sale");
+    expect(cashSale).toBeDefined();
+    expect(cashSale?.label).toBe("Cash Sale");
+    expect(cashSale?.short).toBe("CSH");
+  });
+
+  it("includes all 8 document types", () => {
     expect(DOC_TYPES.map((d) => d.value).sort()).toEqual([
+      "cash_sale",
       "estimate",
       "invoice",
       "order",
@@ -68,7 +76,12 @@ describe("docTypes", () => {
 
   describe("canConvertToInvoice", () => {
     it("returns true for order, quotation, performa_invoice, estimate", () => {
-      expect(CONVERTIBLE_TYPES).toEqual(["order", "quotation", "performa_invoice", "estimate"]);
+      expect(CONVERTIBLE_TYPES).toEqual([
+        "order",
+        "quotation",
+        "performa_invoice",
+        "estimate",
+      ]);
       expect(canConvertToInvoice("order")).toBe(true);
       expect(canConvertToInvoice("quotation")).toBe(true);
       expect(canConvertToInvoice("performa_invoice")).toBe(true);
