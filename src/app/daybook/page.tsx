@@ -113,19 +113,19 @@ export default async function DayBookPage({
       <h1 className="page-title">Day Book</h1>
 
       {/* Date navigation */}
-      <div className="flex items-center gap-3 mb-6 -mt-2">
+      <div className="flex flex-wrap items-center gap-3 mb-6 -mt-2">
         <Link
           href={`/daybook?date=${shiftDate(date, -1)}`}
-          className="btn-secondary !py-1.5 text-sm"
+          className="btn-secondary !py-1.5 text-sm whitespace-nowrap"
         >
           ← Prev
         </Link>
-        <span className="text-sm font-semibold text-slate-600">
+        <span className="text-sm font-semibold text-slate-600 whitespace-nowrap">
           {formatDateLong(new Date(`${date}T00:00:00`))}
         </span>
         <Link
           href={`/daybook?date=${shiftDate(date, 1)}`}
-          className={`btn-secondary !py-1.5 text-sm ${date >= today ? "opacity-40 pointer-events-none" : ""}`}
+          className={`btn-secondary !py-1.5 text-sm whitespace-nowrap ${date >= today ? "opacity-40 pointer-events-none" : ""}`}
         >
           Next →
         </Link>

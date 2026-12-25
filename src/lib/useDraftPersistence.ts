@@ -15,7 +15,12 @@ export function readDraftSync<T>(key: string): DraftEnvelope<T> | null {
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && "data" in parsed && "savedAt" in parsed) {
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "data" in parsed &&
+      "savedAt" in parsed
+    ) {
       return parsed as DraftEnvelope<T>;
     }
     return null;
@@ -59,7 +64,7 @@ export function useDraftPersistence<T>(key: string) {
         writeDraftSync(key, data);
       }, DEBOUNCE_MS);
     },
-    [key],
+    [key]
   );
 
   const clear = useCallback(() => {
@@ -69,7 +74,7 @@ export function useDraftPersistence<T>(key: string) {
     }
     clearDraftSync(key);
     setExisting(null);
-  }, []);
+  }, [key]);
 
   return { existing, save, clear };
 }

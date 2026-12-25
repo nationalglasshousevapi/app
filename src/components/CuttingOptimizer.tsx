@@ -75,12 +75,21 @@ export default function CuttingOptimizer() {
     setExportingDoc(true);
     try {
       const items = pieces
-        .filter((p) => parseDim(String(p.w)) > 0 && parseDim(String(p.h)) > 0 && (parseInt(String(p.qty), 10) || 0) > 0)
+        .filter(
+          (p) =>
+            parseDim(String(p.w)) > 0 &&
+            parseDim(String(p.h)) > 0 &&
+            (parseInt(String(p.qty), 10) || 0) > 0
+        )
         .map((p) => ({
           description: "Glass",
           size: `${p.w} x ${p.h}`,
           hsn_code: "7005",
-          qty: (parseDim(String(p.w)) * parseDim(String(p.h)) * (parseInt(String(p.qty), 10) || 1)) / 144,
+          qty:
+            (parseDim(String(p.w)) *
+              parseDim(String(p.h)) *
+              (parseInt(String(p.qty), 10) || 1)) /
+            144,
           unit: "sq.ft",
           rate: 0,
           actual_length: parseDim(String(p.w)),
@@ -128,23 +137,27 @@ export default function CuttingOptimizer() {
     if (!results) return;
     setExportingPdf(true);
     // Brief delay so the button text updates before the print dialog opens
-    setTimeout(() => { window.print(); setExportingPdf(false); }, 200);
+    setTimeout(() => {
+      window.print();
+      setExportingPdf(false);
+    }, 200);
   }, [results]);
 
   // Stock row management
-  const updateStock = useCallback(
-    (i: number, field: string, value: string) => {
-      setStockSizes((prev) => {
-        const next = prev.map((s, j) => {
-          if (j !== i) return s;
-          if (field === "qty") return { ...s, qty: value === "" ? undefined : parseInt(value, 10) || 0 };
-          return { ...s, [field]: value };
-        });
-        return next;
+  const updateStock = useCallback((i: number, field: string, value: string) => {
+    setStockSizes((prev) => {
+      const next = prev.map((s, j) => {
+        if (j !== i) return s;
+        if (field === "qty")
+          return {
+            ...s,
+            qty: value === "" ? undefined : parseInt(value, 10) || 0,
+          };
+        return { ...s, [field]: value };
       });
-    },
-    []
-  );
+      return next;
+    });
+  }, []);
 
   const addStock = useCallback(() => {
     setStockSizes((prev) => [...prev, { label: "", w: 0, h: 0, qty: 0 }]);
@@ -160,7 +173,9 @@ export default function CuttingOptimizer() {
   const updatePiece = useCallback(
     (i: number, field: keyof PieceDef, value: string | number) => {
       setPieces((prev) => {
-        const next = prev.map((p, j) => (j === i ? { ...p, [field]: value } : p));
+        const next = prev.map((p, j) =>
+          j === i ? { ...p, [field]: value } : p
+        );
         return next;
       });
     },
@@ -168,7 +183,10 @@ export default function CuttingOptimizer() {
   );
 
   const addPiece = useCallback(() => {
-    setPieces((prev) => [...prev, { label: String(prev.length + 1), w: 0, h: 0, qty: 1 }]);
+    setPieces((prev) => [
+      ...prev,
+      { label: String(prev.length + 1), w: 0, h: 0, qty: 1 },
+    ]);
   }, []);
 
   const removePiece = useCallback((i: number) => {
@@ -181,11 +199,13 @@ export default function CuttingOptimizer() {
     const minRemnantVal = parseDim(minRemnant) || 0;
     const maxHorizontalCut = parseDim(maxCutWidth) || 96;
 
-    const activeStock = stockSizes.filter((_, i) => stockChecked[i]).map((s) => ({
-      ...s,
-      w: parseDim(String(s.w)),
-      h: parseDim(String(s.h)),
-    }));
+    const activeStock = stockSizes
+      .filter((_, i) => stockChecked[i])
+      .map((s) => ({
+        ...s,
+        w: parseDim(String(s.w)),
+        h: parseDim(String(s.h)),
+      }));
 
     const validStock = activeStock.filter(
       (s) => !isNaN(s.w) && !isNaN(s.h) && s.w > 0 && s.h > 0
@@ -219,7 +239,15 @@ export default function CuttingOptimizer() {
 
     const data = packJob(validPieces, validStock, settings);
     setResults(data);
-  }, [stockSizes, stockChecked, pieces, kerf, minRemnant, allowRotate, maxCutWidth]);
+  }, [
+    stockSizes,
+    stockChecked,
+    pieces,
+    kerf,
+    minRemnant,
+    allowRotate,
+    maxCutWidth,
+  ]);
 
   // Stats — derived via summarize()
   const summary = results ? summarize(results) : null;
@@ -233,11 +261,11 @@ export default function CuttingOptimizer() {
         </p>
         <h1 className="page-title">Glass Cutting Optimizer</h1>
         <p className="page-subtitle max-w-2xl">
-          Two-stage guillotine packing — cuts go edge-to-edge for manual cutting. Fits
-          remaining pieces into every leftover strip before calling it waste.
-          What&apos;s left is split into{" "}
-          <span className="text-amber-600 font-semibold">remnant</span> (still usable) and{" "}
-          <span className="text-red-600 font-semibold">scrap</span>.
+          Two-stage guillotine packing — cuts go edge-to-edge for manual
+          cutting. Fits remaining pieces into every leftover strip before
+          calling it waste. What&apos;s left is split into{" "}
+          <span className="text-amber-600 font-semibold">remnant</span> (still
+          usable) and <span className="text-red-600 font-semibold">scrap</span>.
         </p>
       </div>
 
@@ -260,7 +288,9 @@ export default function CuttingOptimizer() {
                     <th className="text-left p-2">Label</th>
                     <th className="text-left p-2">W</th>
                     <th className="text-left p-2">H</th>
-                    <th className="text-left p-2" style={{width:50}}>Qty</th>
+                    <th className="text-left p-2" style={{ width: 50 }}>
+                      Qty
+                    </th>
                     <th className="w-8"></th>
                   </tr>
                 </thead>
@@ -285,7 +315,9 @@ export default function CuttingOptimizer() {
                         <input
                           className="input !min-h-[30px] !py-1.5 !px-2 !rounded-lg text-xs"
                           value={s.label}
-                          onChange={(e) => updateStock(i, "label", e.target.value)}
+                          onChange={(e) =>
+                            updateStock(i, "label", e.target.value)
+                          }
                         />
                       </td>
                       <td className="p-2">
@@ -307,7 +339,9 @@ export default function CuttingOptimizer() {
                           className="input !min-h-[30px] !py-1 !px-2 !rounded-lg text-xs font-mono w-10"
                           value={s.qty ?? ""}
                           placeholder="∞"
-                          onChange={(e) => updateStock(i, "qty", e.target.value)}
+                          onChange={(e) =>
+                            updateStock(i, "qty", e.target.value)
+                          }
                         />
                       </td>
                       <td className="p-2">
@@ -412,14 +446,16 @@ export default function CuttingOptimizer() {
                         <input
                           className="input !min-h-[30px] !py-1 !px-2 !rounded-lg text-xs w-10"
                           value={p.label}
-                          onChange={(e) => updatePiece(i, "label", e.target.value)}
+                          onChange={(e) =>
+                            updatePiece(i, "label", e.target.value)
+                          }
                         />
                       </td>
                       <td className="p-2">
                         <input
                           className="input !min-h-[30px] !py-1 !px-2 !rounded-lg text-xs font-mono"
                           value={p.w || ""}
-                          placeholder='e.g. 74 7/8'
+                          placeholder="e.g. 74 7/8"
                           onChange={(e) => updatePiece(i, "w", e.target.value)}
                         />
                       </td>
@@ -427,7 +463,7 @@ export default function CuttingOptimizer() {
                         <input
                           className="input !min-h-[30px] !py-1 !px-2 !rounded-lg text-xs font-mono"
                           value={p.h || ""}
-                          placeholder='e.g. 28 9/16'
+                          placeholder="e.g. 28 9/16"
                           onChange={(e) => updatePiece(i, "h", e.target.value)}
                         />
                       </td>
@@ -435,7 +471,9 @@ export default function CuttingOptimizer() {
                         <input
                           className="input !min-h-[30px] !py-1 !px-2 !rounded-lg text-xs font-mono w-14"
                           value={p.qty || ""}
-                          onChange={(e) => updatePiece(i, "qty", e.target.value)}
+                          onChange={(e) =>
+                            updatePiece(i, "qty", e.target.value)
+                          }
                         />
                       </td>
                       <td className="p-2">
@@ -461,16 +499,32 @@ export default function CuttingOptimizer() {
 
           {loadingPieces && (
             <div className="card p-4 text-sm text-slate-500 flex items-center gap-2">
-              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              <svg
+                className="animate-spin h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                />
               </svg>
               Loading pieces from document…
             </div>
           )}
           {preloadDoc && (
             <div className="bg-brand-50 border border-brand-200 text-brand-800 text-sm rounded-xl px-4 py-3">
-              Pieces loaded from the {docTypeLabel(preloadDoc)}. Adjust the cut list as needed, then pack.
+              Pieces loaded from the {docTypeLabel(preloadDoc)}. Adjust the cut
+              list as needed, then pack.
             </div>
           )}
 
@@ -501,8 +555,8 @@ export default function CuttingOptimizer() {
               {/* Warnings */}
               {results.skippedStock && results.skippedStock.length > 0 && (
                 <div className="bg-amber-50 border border-amber-200 text-amber-700 p-3 rounded-xl text-sm">
-                  {results.skippedStock.length} stock size(s) exceed the max cut width and were
-                  skipped:{" "}
+                  {results.skippedStock.length} stock size(s) exceed the max cut
+                  width and were skipped:{" "}
                   {results.skippedStock
                     .map(
                       (s) =>
@@ -513,17 +567,20 @@ export default function CuttingOptimizer() {
               )}
               {results.tooBig.length > 0 && (
                 <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm">
-                  {results.tooBig.length} piece(s) don&apos;t fit any checked stock size
-                  and were skipped:{" "}
+                  {results.tooBig.length} piece(s) don&apos;t fit any checked
+                  stock size and were skipped:{" "}
                   {results.tooBig
-                    .map((p) => `${p.label} (${toFraction(p.w)}×${toFraction(p.h)})`)
+                    .map(
+                      (p) =>
+                        `${p.label} (${toFraction(p.w)}×${toFraction(p.h)})`
+                    )
                     .join(", ")}
                 </div>
               )}
               {results.unplaced.length > 0 && (
                 <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm">
-                  {results.unplaced.length} piece instance(s) could not be placed after 400
-                  sheets — check inputs.
+                  {results.unplaced.length} piece instance(s) could not be
+                  placed after 400 sheets — check inputs.
                 </div>
               )}
 
@@ -571,12 +628,31 @@ export default function CuttingOptimizer() {
                       </thead>
                       <tbody>
                         {[
-                          ["Sheets consumed", summary!.sheetsUsed, summary!.totalStockSqFt.toFixed(1)],
-                          ["Cut (pieces placed)", summary!.cutNos, summary!.cutSqFt.toFixed(1)],
-                          ["Remnant (usable offcut)", summary!.remnantNos, summary!.remnantSqFt.toFixed(1)],
-                          ["Scrap (true waste)", summary!.scrapNos, summary!.scrapSqFt.toFixed(1)],
+                          [
+                            "Sheets consumed",
+                            summary!.sheetsUsed,
+                            summary!.totalStockSqFt.toFixed(1),
+                          ],
+                          [
+                            "Cut (pieces placed)",
+                            summary!.cutNos,
+                            summary!.cutSqFt.toFixed(1),
+                          ],
+                          [
+                            "Remnant (usable offcut)",
+                            summary!.remnantNos,
+                            summary!.remnantSqFt.toFixed(1),
+                          ],
+                          [
+                            "Scrap (true waste)",
+                            summary!.scrapNos,
+                            summary!.scrapSqFt.toFixed(1),
+                          ],
                         ].map(([lbl, nos, sqft]) => (
-                          <tr key={String(lbl)} className="border-b border-slate-100">
+                          <tr
+                            key={String(lbl)}
+                            className="border-b border-slate-100"
+                          >
                             <td className="p-2 text-sm">{String(lbl)}</td>
                             <td className="p-2 font-mono text-sm">{nos}</td>
                             <td className="p-2 font-mono text-sm">{sqft}</td>
@@ -591,7 +667,8 @@ export default function CuttingOptimizer() {
                     <h2 className="label mb-3 flex items-center gap-2">
                       Client billing{" "}
                       <span className="font-normal normal-case tracking-normal text-slate-400 text-[11px]">
-                        chargeable size — under 24" rounds to nearest 3", 24"+ rounds to nearest 6"
+                        chargeable size — under 24&quot; rounds to nearest
+                        3&quot;, 24&quot;+ rounds to nearest 6&quot;
                       </span>
                     </h2>
                     <div className="overflow-x-auto">
@@ -616,19 +693,26 @@ export default function CuttingOptimizer() {
                                   h: parseDim(String(p.h)),
                                   qty: parseInt(String(p.qty), 10) || 0,
                                 }))
-                                .filter((p) => !isNaN(p.w) && !isNaN(p.h) && p.qty > 0)
+                                .filter(
+                                  (p) => !isNaN(p.w) && !isNaN(p.h) && p.qty > 0
+                                )
                             );
                             return [
                               ...report.rows.map((r) => (
-                                <tr key={r.label} className="border-b border-slate-100">
+                                <tr
+                                  key={r.label}
+                                  className="border-b border-slate-100"
+                                >
                                   <td className="p-2 text-sm">{r.label}</td>
                                   <td className="p-2 font-mono text-sm">
                                     {toFraction(r.w)} × {toFraction(r.h)}
                                   </td>
                                   <td className="p-2 font-mono text-sm">
-                                    {r.billedW}" × {r.billedH}"
+                                    {r.billedW}&quot; × {r.billedH}&quot;
                                   </td>
-                                  <td className="p-2 font-mono text-sm">{r.qty}</td>
+                                  <td className="p-2 font-mono text-sm">
+                                    {r.qty}
+                                  </td>
                                   <td className="p-2 font-mono text-sm">
                                     {r.actualSqFt.toFixed(2)}
                                   </td>
@@ -638,7 +722,10 @@ export default function CuttingOptimizer() {
                                 </tr>
                               )),
                               <tr key="total" className="font-semibold">
-                                <td colSpan={4} className="p-2 text-right text-sm">
+                                <td
+                                  colSpan={4}
+                                  className="p-2 text-right text-sm"
+                                >
                                   TOTAL
                                 </td>
                                 <td className="p-2 font-mono text-sm">
@@ -654,10 +741,10 @@ export default function CuttingOptimizer() {
                       </table>
                     </div>
                     <p className="text-xs text-slate-400 mt-2">
-                      Billed sq ft is what the customer is charged for; sheet sq ft consumed
-                      ({totalStockSqFt.toFixed(1)} sq ft) is what it actually cost in
-                      material — the gap between those two, minus scrap, is margin plus remnant
-                      kept for future jobs.
+                      Billed sq ft is what the customer is charged for; sheet sq
+                      ft consumed ({totalStockSqFt.toFixed(1)} sq ft) is what it
+                      actually cost in material — the gap between those two,
+                      minus scrap, is margin plus remnant kept for future jobs.
                     </p>
                   </div>
 
@@ -677,9 +764,7 @@ export default function CuttingOptimizer() {
 
                     // Helper: transform a coordinate from algorithm space to display space
                     const tx = (x: number, y: number, w: number, h: number) =>
-                      flip
-                        ? { x: y, y: x, w: h, h: w }
-                        : { x, y, w, h };
+                      flip ? { x: y, y: x, w: h, h: w } : { x, y, w, h };
 
                     return (
                       <div key={si} className="card overflow-hidden">
@@ -693,13 +778,19 @@ export default function CuttingOptimizer() {
                             ({toFraction(sheetW)} × {toFraction(sheetH)})
                           </span>
                           <span className="text-xs font-mono text-slate-500">
-                            {((s.usedArea / (sheetW * sheetH)) * 100).toFixed(1)}% used
+                            {((s.usedArea / (sheetW * sheetH)) * 100).toFixed(
+                              1
+                            )}
+                            % used
                           </span>
                         </div>
                         <svg
                           viewBox={`0 0 ${svgW} ${svgH}`}
                           className="w-full bg-white"
-                          style={{ aspectRatio: `${svgW}/${svgH}`, maxHeight: maxH }}
+                          style={{
+                            aspectRatio: `${svgW}/${svgH}`,
+                            maxHeight: maxH,
+                          }}
                         >
                           {/* Sheet outline */}
                           <rect
@@ -720,8 +811,23 @@ export default function CuttingOptimizer() {
                                 ry = d.y * scale,
                                 rw = d.w * scale,
                                 rh = d.h * scale;
-                              const fontSize = Math.max(7, Math.min(13, rh * 0.28, rw * 0.16));
-                              const dimFontSize = Math.max(6, Math.min(10, rh * 0.2, rw * 0.12));
+                              const fontSize = Math.max(
+                                7,
+                                Math.min(13, rh * 0.28, rw * 0.16)
+                              );
+                              const dimFontSize = Math.max(
+                                6,
+                                Math.min(10, rh * 0.2, rw * 0.12)
+                              );
+                              // Monospace glyphs are ~0.62em wide; draw text only
+                              // when the whole string fits, else it clips mid-glyph.
+                              const labelText = `#${it.label ?? ""}`;
+                              const dimText = `${toFraction(it.w)}×${toFraction(it.h)}`;
+                              const showLabel =
+                                labelText.length * fontSize * 0.62 <= rw - 4;
+                              const showDim =
+                                rh > 18 &&
+                                dimText.length * dimFontSize * 0.62 <= rw - 4;
                               return (
                                 <g key={it.id}>
                                   <rect
@@ -733,27 +839,35 @@ export default function CuttingOptimizer() {
                                     stroke="#0e7490"
                                     strokeWidth="1"
                                   />
-                                  <text
-                                    x={rx + rw / 2}
-                                    y={ry + rh / 2 - 4}
-                                    textAnchor="middle"
-                                    fill="#1e293b"
-                                    fontFamily="monospace"
-                                    fontSize={fontSize}
-                                    fontWeight="600"
-                                  >
-                                    #{it.label}
-                                  </text>
-                                  <text
-                                    x={rx + rw / 2}
-                                    y={ry + rh / 2 + 12}
-                                    textAnchor="middle"
-                                    fill="#64748b"
-                                    fontFamily="monospace"
-                                    fontSize={dimFontSize}
-                                  >
-                                    {toFraction(it.w)}×{toFraction(it.h)}
-                                  </text>
+                                  {showLabel && (
+                                    <text
+                                      x={rx + rw / 2}
+                                      y={
+                                        showDim
+                                          ? ry + rh / 2 - 4
+                                          : ry + rh / 2 + fontSize * 0.35
+                                      }
+                                      textAnchor="middle"
+                                      fill="#1e293b"
+                                      fontFamily="monospace"
+                                      fontSize={fontSize}
+                                      fontWeight="600"
+                                    >
+                                      {labelText}
+                                    </text>
+                                  )}
+                                  {showDim && (
+                                    <text
+                                      x={rx + rw / 2}
+                                      y={ry + rh / 2 + 12}
+                                      textAnchor="middle"
+                                      fill="#64748b"
+                                      fontFamily="monospace"
+                                      fontSize={dimFontSize}
+                                    >
+                                      {dimText}
+                                    </text>
+                                  )}
                                 </g>
                               );
                             })
@@ -767,7 +881,7 @@ export default function CuttingOptimizer() {
                               rw = d.w * scale,
                               rh = d.h * scale;
                             const isRemnant = w.kind === "remnant";
-                            const labelText = `${w.kind!.toUpperCase()} ${toFraction(w.w)}×${toFraction(w.h)} (${(w.w * w.h / 144).toFixed(1)} sf)`;
+                            const labelText = `${w.kind!.toUpperCase()} ${toFraction(w.w)}×${toFraction(w.h)} (${((w.w * w.h) / 144).toFixed(1)} sf)`;
                             const shortText = `${toFraction(w.w)}×${toFraction(w.h)}`;
                             const color = isRemnant ? "#d97706" : "#dc2626";
                             return (
@@ -777,7 +891,11 @@ export default function CuttingOptimizer() {
                                   y={ry}
                                   width={rw}
                                   height={rh}
-                                  fill={isRemnant ? "rgba(217,119,6,0.06)" : "rgba(220,38,38,0.06)"}
+                                  fill={
+                                    isRemnant
+                                      ? "rgba(217,119,6,0.06)"
+                                      : "rgba(220,38,38,0.06)"
+                                  }
                                   stroke={color}
                                   strokeWidth={isRemnant ? 1.5 : 1}
                                   strokeDasharray={isRemnant ? "5,3" : "2,2"}
@@ -792,10 +910,20 @@ export default function CuttingOptimizer() {
                                     fontFamily="monospace"
                                     fontWeight="600"
                                     fontSize={
-                                      rw > labelText.length * 5.4 ? "9" : Math.max(6, Math.min(9, rw / (shortText.length * 0.62)))
+                                      rw > labelText.length * 5.4
+                                        ? "9"
+                                        : Math.max(
+                                            6,
+                                            Math.min(
+                                              9,
+                                              rw / (shortText.length * 0.62)
+                                            )
+                                          )
                                     }
                                   >
-                                    {rw > labelText.length * 5.4 ? labelText : shortText}
+                                    {rw > labelText.length * 5.4
+                                      ? labelText
+                                      : shortText}
                                   </text>
                                 ) : rh > rw && rh > 26 ? (
                                   <text
@@ -808,10 +936,20 @@ export default function CuttingOptimizer() {
                                     fontWeight="600"
                                     transform={`rotate(-90 ${rx + rw / 2} ${ry + rh / 2})`}
                                     fontSize={
-                                      rh > labelText.length * 5.4 ? "9" : Math.max(6, Math.min(9, rh / (shortText.length * 0.62)))
+                                      rh > labelText.length * 5.4
+                                        ? "9"
+                                        : Math.max(
+                                            6,
+                                            Math.min(
+                                              9,
+                                              rh / (shortText.length * 0.62)
+                                            )
+                                          )
                                     }
                                   >
-                                    {rh > labelText.length * 5.4 ? labelText : shortText}
+                                    {rh > labelText.length * 5.4
+                                      ? labelText
+                                      : shortText}
                                   </text>
                                 ) : (
                                   <text
@@ -870,7 +1008,10 @@ export default function CuttingOptimizer() {
                             </thead>
                             <tbody>
                               {allRemnants.map((r, i) => (
-                                <tr key={i} className="border-b border-slate-100">
+                                <tr
+                                  key={i}
+                                  className="border-b border-slate-100"
+                                >
                                   <td className="p-2 text-sm">
                                     #{r.sheet} ({r.stockLabel || ""})
                                   </td>
@@ -906,7 +1047,9 @@ export default function CuttingOptimizer() {
                     disabled={exportingPdf}
                     className="btn-primary w-full text-base py-3"
                   >
-                    {exportingPdf ? "Opening print dialog..." : "Print / Save PDF"}
+                    {exportingPdf
+                      ? "Opening print dialog..."
+                      : "Print / Save PDF"}
                   </button>
                 </>
               )}
